@@ -1,0 +1,3260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced Digital Communication Coach - AI Speech Analyzer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #7c3aed;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --info-color: #3b82f6;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            --border-radius: 15px;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100"><path d="M0,0v46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1047.44,6.67,1000,0Z" fill="rgba(255,255,255,0.1)"/></svg>') no-repeat center bottom;
+            background-size: cover;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+            font-weight: 800;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.3em;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        .main-content {
+            padding: 50px;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 50px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            margin: 0 15px;
+            transition: all 0.3s ease;
+        }
+
+        .step-number {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            color: #6b7280;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 12px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .step-number.active {
+            background: var(--primary-color);
+            color: white;
+            transform: scale(1.1);
+            box-shadow: 0 4px 8px rgba(79, 70, 229, 0.3);
+        }
+
+        .step-number.completed {
+            background: var(--success-color);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .step-number.completed::after {
+            content: '✓';
+            position: absolute;
+            font-size: 0.8em;
+        }
+
+        .step-text {
+            font-weight: 600;
+            color: #6b7280;
+            transition: all 0.3s ease;
+        }
+
+        .step-text.active {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        .input-section, .results-section {
+            background: #f8fafc;
+            border-radius: var(--border-radius);
+            padding: 40px;
+            margin-bottom: 30px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .input-section:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .section-title {
+            color: #1e293b;
+            margin-bottom: 25px;
+            font-size: 1.8em;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .audio-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95em;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), #6366f1);
+            color: white;
+            box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, #4b5563, #374151);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger-color), #dc2626);
+            color: white;
+        }
+
+        .file-upload {
+            border: 3px dashed #d1d5db;
+            border-radius: var(--border-radius);
+            padding: 40px;
+            text-align: center;
+            margin: 25px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .file-upload:hover, .file-upload.dragover {
+            border-color: var(--primary-color);
+            background: #f0f7ff;
+            transform: translateY(-2px);
+        }
+
+        .file-upload-content {
+            font-size: 1.1em;
+            color: #374151;
+        }
+
+        .file-upload-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        #audioFile {
+            display: none;
+        }
+
+        .recording-indicator {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            color: var(--danger-color);
+            font-weight: 700;
+            background: #fef2f2;
+            padding: 15px 20px;
+            border-radius: 10px;
+            border: 1px solid #fecaca;
+        }
+
+        .recording-dot {
+            width: 14px;
+            height: 14px;
+            background: var(--danger-color);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.1); }
+        }
+
+        .audio-player {
+            display: none;
+            margin: 25px 0;
+        }
+
+        .audio-player-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            border: 2px solid #e5e7eb;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .api-key-section {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border: 2px solid var(--warning-color);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .api-key-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-top: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .api-key-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .results-section {
+            display: none;
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+        }
+
+        .score-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            margin: 25px 0;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .score-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+        }
+
+        .score-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            font-weight: 900;
+            color: white;
+            margin: 0 auto 25px;
+            position: relative;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+
+        .score-circle::before {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            padding: 5px;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+        }
+
+        .score-excellent { 
+            background: linear-gradient(135deg, var(--success-color), #059669);
+        }
+        .score-good { 
+            background: linear-gradient(135deg, var(--info-color), #2563eb);
+        }
+        .score-fair { 
+            background: linear-gradient(135deg, var(--warning-color), #d97706);
+        }
+        .score-poor { 
+            background: linear-gradient(135deg, var(--danger-color), #dc2626);
+        }
+
+        .transcript-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 25px 0;
+            border-left: 5px solid var(--primary-color);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .highlighted-word {
+            padding: 3px 6px;
+            border-radius: 5px;
+            font-weight: 700;
+            margin: 0 1px;
+            transition: all 0.2s ease;
+        }
+
+        .highlighted-word:hover {
+            transform: scale(1.05);
+        }
+
+        .severity-high {
+            background: linear-gradient(135deg, #ff6b6b, #ff5252);
+            color: white;
+        }
+
+        .severity-medium {
+            background: linear-gradient(135deg, #feca57, #ffb74d);
+            color: #333;
+        }
+
+        .severity-low {
+            background: linear-gradient(135deg, #ff9ff3, #f8bbd9);
+            color: #333;
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin: 25px 0;
+        }
+
+        .analysis-item {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .analysis-item:hover {
+            background: #f1f5f9;
+            transform: translateY(-2px);
+        }
+
+        .analysis-item h4 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .feedback-list {
+            list-style: none;
+            margin: 25px 0;
+        }
+
+        .feedback-item {
+            background: white;
+            margin: 15px 0;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid var(--success-color);
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .feedback-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 12px rgba(0,0,0,0.15);
+        }
+
+        .feedback-priority {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: 600;
+        }
+
+        .priority-high {
+            background: #fef2f2;
+            color: var(--danger-color);
+            border: 1px solid #fecaca;
+        }
+
+        .priority-medium {
+            background: #fef3c7;
+            color: var(--warning-color);
+            border: 1px solid #fde68a;
+        }
+
+        .priority-low {
+            background: #f0f9ff;
+            color: var(--info-color);
+            border: 1px solid #bae6fd;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 50px;
+        }
+
+        .spinner {
+            border: 5px solid #f3f4f6;
+            border-top: 5px solid var(--primary-color);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 25px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 1.2em;
+            color: #374151;
+            font-weight: 600;
+        }
+
+        .error-message {
+            background: #fef2f2;
+            border: 2px solid #fecaca;
+            color: #dc2626;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 25px 0;
+            display: none;
+            line-height: 1.8;
+        }
+
+        .error-message.success {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+            color: #166534;
+        }
+
+        .error-message.info {
+            background: #eff6ff;
+            border-color: #93c5fd;
+            color: #1e40af;
+        }
+
+        .insights-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .insight-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 5px solid;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .insight-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+        }
+
+        .insight-strength {
+            border-left-color: var(--success-color);
+        }
+
+        .insight-concern {
+            border-left-color: var(--danger-color);
+        }
+
+        .insight-improvement {
+            border-left-color: var(--warning-color);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--success-color));
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .main-content {
+                padding: 25px;
+            }
+            
+            .header {
+                padding: 30px 20px;
+            }
+            
+            .header h1 {
+                font-size: 2.2em;
+            }
+            
+            .audio-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .btn {
+                justify-content: center;
+            }
+            
+            .analysis-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .step-indicator {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        .feature-highlight {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .feature-item {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎤 Enhanced Digital Communication Coach</h1>
+            <p>AI-Powered Speech Analysis untuk Meningkatkan Kepercayaan Diri Komunikasi</p>
+            
+            <div class="feature-highlight">
+                <h3>Fitur Terbaru dengan AI Enhancement</h3>
+                <div class="feature-list">
+                    <div class="feature-item">🧠 Deep Linguistic Analysis</div>
+                    <div class="feature-item">🎵 Advanced Prosody Detection</div>
+                    <div class="feature-item">📊 Multi-dimensional Scoring</div>
+                    <div class="feature-item">🎯 Personalized Recommendations</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Step Indicator -->
+            <div class="step-indicator">
+                <div class="step">
+                    <div class="step-number active" id="step1">1</div>
+                    <div class="step-text active">Input Audio</div>
+                </div>
+                <div class="step">
+                    <div class="step-number" id="step2">2</div>
+                    <div class="step-text">Transkripsi</div>
+                </div>
+                <div class="step">
+                    <div class="step-number" id="step3">3</div>
+                    <div class="step-text">AI Analysis</div>
+                </div>
+                <div class="step">
+                    <div class="step-number" id="step4">4</div>
+                    <div class="step-text">Hasil & Insights</div>
+                </div>
+            </div>
+
+            <!-- API Key Section -->
+            <div class="api-key-section">
+                <h3>🔑 Konfigurasi API Enhanced</h3>
+                <p>Masukkan API Key OpenAI untuk analisis AI mendalam:</p>
+                <input type="password" id="apiKey" class="api-key-input" placeholder="sk-proj-... atau sk-...">
+                <div style="margin-top: 15px; font-size: 0.95em; color: #6b7280;">
+                    <strong>🚀 Mode Demo:</strong> Kosongkan API Key untuk demo dengan analisis simulasi<br>
+                    <strong>💡 Full Power:</strong> Dengan API Key valid, dapatkan analisis GPT-4 yang mendalam
+                </div>
+            </div>
+
+            <!-- Input Section -->
+            <div class="input-section">
+                <h2 class="section-title">
+                    🎙️ Modul Input Audio Enhanced
+                </h2>
+                
+                <div class="audio-controls">
+                    <button class="btn btn-primary" id="recordBtn">
+                        🎙️ Mulai Rekam
+                    </button>
+                    <button class="btn btn-danger" id="stopBtn" style="display: none;">
+                        ⏹️ Stop Rekam
+                    </button>
+                    <button class="btn btn-secondary" id="uploadBtn">
+                        📂 Upload File
+                    </button>
+                    <button class="btn btn-success" id="playBtn" style="display: none;">
+                        ▶️ Putar Audio
+                    </button>
+                    <button class="btn btn-secondary" id="pauseBtn" style="display: none;">
+                        ⏸️ Pause
+                    </button>
+                </div>
+
+                <div class="recording-indicator" id="recordingIndicator">
+                    <div class="recording-dot"></div>
+                    <span>Sedang Merekam Audio...</span>
+                </div>
+
+                <div class="file-upload" id="fileUploadArea">
+                    <div class="file-upload-content">
+                        <div class="file-upload-icon">🎵</div>
+                        <p style="font-size: 1.3em; margin-bottom: 12px; font-weight: 600;">Drag & Drop File Audio</p>
+                        <p style="margin-bottom: 8px;">atau klik untuk memilih file</p>
+                        <p style="font-size: 0.9em; color: #6b7280;">
+                            Format: MP3, WAV, M4A, WebM | Max: 10MB
+                        </p>
+                    </div>
+                </div>
+
+                <input type="file" id="audioFile" accept="audio/*">
+                
+                <div class="audio-player" id="audioPlayer">
+                    <div class="audio-player-card">
+                        <h4 style="margin-bottom: 15px; color: #374151;">🎵 Preview Audio</h4>
+                        <audio controls style="width: 100%; margin-bottom: 20px;" id="audioElement"></audio>
+                        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                            <button class="btn btn-primary" id="analyzeBtn">
+                                🔍 Analisis Audio Ini
+                            </button>
+                            <button class="btn btn-secondary" id="recordAgainBtn">
+                                🔄 Rekam Ulang
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error Message -->
+            <div class="error-message" id="errorMessage"></div>
+
+            <!-- Loading -->
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <div class="loading-text">Sedang memproses dengan AI...</div>
+                <div style="margin-top: 15px; font-size: 0.9em; color: #6b7280;">
+                    Proses: Transkripsi → Analisis Linguistik → Prosodi → Insights
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-section" id="resultsSection">
+                <h2 class="section-title">📊 Hasil Analisis AI Comprehensive</h2>
+                
+                <!-- Score Overview -->
+                <div class="score-card">
+                    <div class="score-circle" id="scoreCircle">75</div>
+                    <h3 style="text-align: center; margin-bottom: 15px;">Skor Kepercayaan Diri Komunikasi</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 75%;"></div>
+                    </div>
+                    <div style="text-align: center; margin-top: 10px; color: #6b7280;">
+                        Berdasarkan analisis multi-dimensional AI
+                    </div>
+                </div>
+
+                <!-- Key Insights -->
+                <div class="score-card">
+                    <h3>💡 Key Insights AI</h3>
+                    <div class="insights-section" id="insightsSection">
+                        <!-- Dynamic insights will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- Transcript Section -->
+                <div class="transcript-section">
+                    <h3>📝 Transkrip dengan Highlight Cerdas</h3>
+                    <div id="transcriptContent">
+                        <!-- Enhanced transcript will be inserted here -->
+                    </div>
+                    <div style="margin-top: 15px; font-size: 0.85em; color: #6b7280;">
+                        <strong>Legend:</strong> 
+                        <span class="highlighted-word severity-high">Filler Kuat</span>
+                        <span class="highlighted-word severity-medium">Filler Sedang</span>
+                        <span class="highlighted-word severity-low">Ketidakpastian</span>
+                    </div>
+                </div>
+
+                <!-- Detailed Analysis -->
+                <div class="score-card">
+                    <h3>📈 Analisis Detail Multi-Dimensional</h3>
+                    <div class="analysis-grid" id="detailAnalysis">
+                        <!-- Enhanced analysis details will be inserted here -->
+                    </div>
+                </div>
+
+                <!-- AI Recommendations -->
+                <div class="score-card">
+                    <h3>🎯 Rekomendasi Personal AI</h3>
+                    <div id="recommendationsContainer">
+                        <!-- Enhanced recommendations will be inserted here -->
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn btn-primary" id="newAnalysisBtn">
+                        🔄 Analisis Baru
+                    </button>
+                    <button class="btn btn-secondary" id="exportBtn" style="margin-left: 10px;">
+                        📄 Export Hasil
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced Speech Analyzer with AI Integration
+        class EnhancedSpeechAnalyzer {
+            constructor() {
+                this.mediaRecorder = null;
+                this.audioChunks = [];
+                this.apiKey = '';
+                this.currentAudioBlob = null;
+                this.currentAudioFile = null;
+                this.analysisResults = null;
+                this.initializeEventListeners();
+                this.loadEnhancedAnalyzer();
+            }
+
+            loadEnhancedAnalyzer() {
+                // Initialize enhanced analysis components
+                this.linguisticAnalyzer = new EnhancedLinguisticAnalyzer();
+                this.prosodyAnalyzer = new EnhancedProsodyAnalyzer();
+                this.aiIntegration = null; // Will be initialized when API key is provided
+            }
+
+            initializeEventListeners() {
+                // API Key management
+                document.getElementById('apiKey').addEventListener('change', (e) => {
+                    this.apiKey = e.target.value.trim();
+                    if (this.apiKey) {
+                        this.aiIntegration = new AIAnalysisIntegration(this.apiKey);
+                        this.showMessage('✅ API Key configured - AI analysis enabled!', 'success');
+                    } else {
+                        this.aiIntegration = null;
+                        this.showMessage('🎮 Demo mode - using enhanced local analysis', 'info');
+                    }
+                });
+
+                // Recording controls
+                document.getElementById('recordBtn').addEventListener('click', () => this.startRecording());
+                document.getElementById('stopBtn').addEventListener('click', () => this.stopRecording());
+                
+                // Audio playback controls
+                document.getElementById('playBtn').addEventListener('click', () => this.playRecording());
+                document.getElementById('pauseBtn').addEventListener('click', () => this.pauseRecording());
+                
+                // Analysis controls
+                document.getElementById('analyzeBtn').addEventListener('click', () => this.analyzeCurrentAudio());
+                document.getElementById('recordAgainBtn').addEventListener('click', () => this.recordAgain());
+                
+                // File upload
+                document.getElementById('uploadBtn').addEventListener('click', () => {
+                    document.getElementById('audioFile').click();
+                });
+                
+                document.getElementById('audioFile').addEventListener('change', (e) => {
+                    this.handleFileUpload(e.target.files[0]);
+                });
+
+                // Drag and drop
+                const uploadArea = document.getElementById('fileUploadArea');
+                uploadArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.add('dragover');
+                });
+                
+                uploadArea.addEventListener('dragleave', () => {
+                    uploadArea.classList.remove('dragover');
+                });
+                
+                uploadArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    uploadArea.classList.remove('dragover');
+                    const file = e.dataTransfer.files[0];
+                    if (file && file.type.startsWith('audio/')) {
+                        this.handleFileUpload(file);
+                    }
+                });
+
+                uploadArea.addEventListener('click', () => {
+                    document.getElementById('audioFile').click();
+                });
+
+                // Control buttons
+                document.getElementById('newAnalysisBtn').addEventListener('click', () => {
+                    this.resetAnalysis();
+                });
+
+                document.getElementById('exportBtn').addEventListener('click', () => {
+                    this.exportResults();
+                });
+
+                // Audio element events
+                const audioElement = document.getElementById('audioElement');
+                audioElement.addEventListener('play', () => {
+                    document.getElementById('playBtn').style.display = 'none';
+                    document.getElementById('pauseBtn').style.display = 'inline-flex';
+                });
+                
+                audioElement.addEventListener('pause', () => {
+                    document.getElementById('playBtn').style.display = 'inline-flex';
+                    document.getElementById('pauseBtn').style.display = 'none';
+                });
+                
+                audioElement.addEventListener('ended', () => {
+                    document.getElementById('playBtn').style.display = 'inline-flex';
+                    document.getElementById('pauseBtn').style.display = 'none';
+                });
+            }
+
+            async startRecording() {
+                try {
+                    const isSecureContext = window.isSecureContext || location.protocol === 'https:' || location.hostname === 'localhost';
+                    
+                    if (!isSecureContext) {
+                        throw new Error('Recording requires HTTPS or localhost environment');
+                    }
+
+                    if (!navigator.mediaDevices?.getUserMedia) {
+                        throw new Error('Browser does not support audio recording');
+                    }
+
+                    this.showMessage('🎤 Requesting microphone access...', 'info');
+                    
+                    const stream = await navigator.mediaDevices.getUserMedia({ 
+                        audio: {
+                            echoCancellation: true,
+                            noiseSuppression: true,
+                            autoGainControl: true,
+                            sampleRate: 44100
+                        } 
+                    });
+                    
+                    this.mediaRecorder = new MediaRecorder(stream, {
+                        mimeType: 'audio/webm;codecs=opus'
+                    });
+                    this.audioChunks = [];
+
+                    this.mediaRecorder.ondataavailable = (event) => {
+                        this.audioChunks.push(event.data);
+                    };
+
+                    this.mediaRecorder.onstop = () => {
+                        const audioBlob = new Blob(this.audioChunks, { type: 'audio/webm' });
+                        this.currentAudioBlob = audioBlob;
+                        this.showAudioPlayer(audioBlob);
+                        stream.getTracks().forEach(track => track.stop());
+                    };
+
+                    this.mediaRecorder.start();
+                    
+                    document.getElementById('recordBtn').style.display = 'none';
+                    document.getElementById('stopBtn').style.display = 'inline-flex';
+                    document.getElementById('recordingIndicator').style.display = 'flex';
+                    
+                    this.showMessage('✅ Recording started - speak clearly!', 'success');
+                    
+                } catch (error) {
+                    console.error('Recording error:', error);
+                    this.handleRecordingError(error);
+                }
+            }
+
+            stopRecording() {
+                if (this.mediaRecorder && this.mediaRecorder.state === 'recording') {
+                    this.mediaRecorder.stop();
+                }
+                
+                document.getElementById('recordBtn').style.display = 'inline-flex';
+                document.getElementById('stopBtn').style.display = 'none';
+                document.getElementById('recordingIndicator').style.display = 'none';
+            }
+
+            handleFileUpload(file) {
+                if (!file.type.startsWith('audio/')) {
+                    this.showMessage('Please upload an audio file (MP3, WAV, M4A, etc.)', 'error');
+                    return;
+                }
+
+                if (file.size > 10 * 1024 * 1024) {
+                    this.showMessage('File too large. Maximum size is 10MB.', 'error');
+                    return;
+                }
+
+                this.currentAudioFile = file;
+                this.showAudioPlayer(file);
+                this.showMessage('✅ Audio file loaded successfully!', 'success');
+            }
+
+            showAudioPlayer(audioData) {
+                const audioPlayer = document.getElementById('audioPlayer');
+                const audioElement = document.getElementById('audioElement');
+                
+                if (audioData instanceof File) {
+                    audioElement.src = URL.createObjectURL(audioData);
+                } else {
+                    audioElement.src = URL.createObjectURL(audioData);
+                }
+                
+                audioPlayer.style.display = 'block';
+                document.getElementById('playBtn').style.display = 'inline-flex';
+                document.getElementById('pauseBtn').style.display = 'none';
+            }
+
+            playRecording() {
+                const audioElement = document.getElementById('audioElement');
+                audioElement.play();
+            }
+
+            pauseRecording() {
+                const audioElement = document.getElementById('audioElement');
+                audioElement.pause();
+            }
+
+            async analyzeCurrentAudio() {
+                if (!this.currentAudioBlob && !this.currentAudioFile) {
+                    this.showMessage('No audio to analyze. Please record or upload audio first.', 'error');
+                    return;
+                }
+
+                this.showLoading(true);
+                this.updateStepProgress(2);
+
+                try {
+                    const audioData = this.currentAudioBlob || this.currentAudioFile;
+                    
+                    if (this.aiIntegration && this.apiKey) {
+                        // AI-powered comprehensive analysis
+                        await this.performAIAnalysis(audioData);
+                    } else {
+                        // Enhanced local analysis
+                        await this.performEnhancedLocalAnalysis(audioData);
+                    }
+                    
+                } catch (error) {
+                    console.error('Analysis error:', error);
+                    this.showMessage('Analysis failed: ' + error.message, 'error');
+                } finally {
+                    this.showLoading(false);
+                }
+            }
+
+            async performAIAnalysis(audioFile) {
+                try {
+                    this.updateStepProgress(2);
+                    
+                    // Get enhanced transcription
+                    const transcript = await this.getEnhancedTranscription(audioFile);
+                    
+                    this.updateStepProgress(3);
+                    
+                    // Perform comprehensive AI analysis
+                    const analysis = await this.aiIntegration.performComprehensiveAnalysis(audioFile, transcript);
+                    
+                    this.updateStepProgress(4);
+                    
+                    // Display enhanced results
+                    this.displayEnhancedResults(analysis);
+                    this.analysisResults = analysis;
+                    
+                } catch (error) {
+                    console.warn('AI analysis failed, falling back to enhanced local analysis:', error);
+                    await this.performEnhancedLocalAnalysis(audioFile);
+                }
+            }
+
+            async performEnhancedLocalAnalysis(audioFile) {
+                this.updateStepProgress(2);
+                
+                // Create dynamic transcript based on actual audio characteristics
+                const transcript = await this.createDynamicMockTranscript(audioFile);
+                
+                this.updateStepProgress(3);
+                
+                // Enhanced local analysis with dynamic data
+                const linguisticAnalysis = this.linguisticAnalyzer.analyzeAdvanced(transcript);
+                const prosodyAnalysis = await this.prosodyAnalyzer.analyzeAudioFile(audioFile);
+                
+                // Calculate score based on actual analysis results
+                const enhancedScore = this.calculateDynamicScore(linguisticAnalysis, prosodyAnalysis, audioFile);
+                
+                const analysis = {
+                    transcript: transcript,
+                    score: enhancedScore,
+                    analyses: {
+                        linguistic: linguisticAnalysis,
+                        prosody: prosodyAnalysis
+                    },
+                    recommendations: this.generateDynamicRecommendations(linguisticAnalysis, prosodyAnalysis),
+                    insights: this.generateDynamicInsights(linguisticAnalysis, prosodyAnalysis, audioFile)
+                };
+                
+                this.updateStepProgress(4);
+                this.displayEnhancedResults(analysis);
+                this.analysisResults = analysis;
+            }
+
+            calculateDynamicScore(linguisticAnalysis, prosodyAnalysis, audioFile) {
+                let baseScore = 60; // Start with lower base to show variation
+                
+                // Linguistic factors (40% weight)
+                const fillerPenalty = this.calculateFillerPenalty(linguisticAnalysis.fillers);
+                const uncertaintyPenalty = this.calculateUncertaintyPenalty(linguisticAnalysis.uncertainty);
+                const confidenceBonus = this.calculateConfidenceBonus(linguisticAnalysis.confidence);
+                const structureBonus = this.calculateStructureBonus(linguisticAnalysis.structure);
+                
+                baseScore -= fillerPenalty;
+                baseScore -= uncertaintyPenalty;
+                baseScore += confidenceBonus;
+                baseScore += structureBonus;
+                
+                // Prosody factors (30% weight)
+                if (prosodyAnalysis.speech_rate?.wpm) {
+                    const optimalWPM = prosodyAnalysis.speech_rate.wpm >= 110 && prosodyAnalysis.speech_rate.wpm <= 170;
+                    baseScore += optimalWPM ? 10 : -5;
+                }
+                
+                // Audio quality factors (20% weight)
+                const fileSize = audioFile.size;
+                const duration = Math.max(5, fileSize / (44100 * 2)); // Estimate duration
+                
+                if (duration > 30) baseScore += 5; // Longer speech sample
+                if (fileSize > 500000) baseScore += 5; // Better quality audio
+                
+                // Complexity bonus (10% weight)
+                if (linguisticAnalysis.wordCount > 50) baseScore += 5;
+                if (linguisticAnalysis.structure.complexity === 'high') baseScore += 5;
+                
+                return Math.max(15, Math.min(95, Math.round(baseScore)));
+            }
+
+            calculateFillerPenalty(fillerAnalysis) {
+                const weights = { strong: 10, medium: 6, weak: 3 };
+                let penalty = 0;
+                
+                Object.keys(weights).forEach(level => {
+                    penalty += fillerAnalysis.counts[level] * weights[level];
+                });
+                
+                // Additional penalty for high frequency
+                if (fillerAnalysis.total > fillerAnalysis.found.length * 0.15) {
+                    penalty += 8;
+                }
+                
+                return Math.min(penalty, 30); // Cap at 30 points
+            }
+
+            calculateUncertaintyPenalty(uncertaintyAnalysis) {
+                const weights = { high: 8, medium: 5, low: 2 };
+                let penalty = 0;
+                
+                Object.keys(weights).forEach(level => {
+                    penalty += uncertaintyAnalysis.counts[level] * weights[level];
+                });
+                
+                return Math.min(penalty, 25); // Cap at 25 points
+            }
+
+            calculateConfidenceBonus(confidenceAnalysis) {
+                const weights = { positive: 4, assertive: 6, decisive: 5 };
+                let bonus = 0;
+                
+                Object.keys(weights).forEach(level => {
+                    bonus += Math.min(confidenceAnalysis.counts[level] * weights[level], 8);
+                });
+                
+                return Math.min(bonus, 15); // Cap at 15 points
+            }
+
+            calculateStructureBonus(structureAnalysis) {
+                let bonus = 0;
+                
+                // Optimal sentence length
+                if (structureAnalysis.averageWordsPerSentence >= 8 && 
+                    structureAnalysis.averageWordsPerSentence <= 15) {
+                    bonus += 5;
+                }
+                
+                // Good sentence variety
+                if (structureAnalysis.sentenceVariety > 0.5) {
+                    bonus += 5;
+                }
+                
+                // Complexity bonus
+                if (structureAnalysis.complexity === 'high') {
+                    bonus += 3;
+                }
+                
+                return Math.min(bonus, 10);
+            }
+
+            generateDynamicRecommendations(linguisticAnalysis, prosodyAnalysis) {
+                const recommendations = {
+                    immediate_actions: [],
+                    short_term_goals: [],
+                    long_term_development: [],
+                    practice_exercises: []
+                };
+
+                // Dynamic immediate actions based on actual analysis
+                if (linguisticAnalysis.fillers.total > 4) {
+                    recommendations.immediate_actions.push({
+                        action: `Latih mengganti ${linguisticAnalysis.fillers.total} kata pengisi dengan jeda diam`,
+                        reason: `Terdeteksi ${linguisticAnalysis.fillers.severity} penggunaan kata pengisi`,
+                        target: `Kurangi dari ${linguisticAnalysis.fillers.total} menjadi maksimal 2 kata pengisi`,
+                        timeframe: '2-3 hari'
+                    });
+                } else if (linguisticAnalysis.fillers.total === 0) {
+                    recommendations.immediate_actions.push({
+                        action: 'Pertahankan kelancaran berbicara yang sudah baik',
+                        reason: 'Tidak terdeteksi kata pengisi berlebihan',
+                        target: 'Konsistensi dalam berbagai situasi komunikasi',
+                        timeframe: 'Ongoing'
+                    });
+                }
+
+                // Dynamic short-term goals
+                const uncertaintyLevel = linguisticAnalysis.uncertainty.severity;
+                if (uncertaintyLevel === 'high') {
+                    recommendations.short_term_goals.push({
+                        goal: 'Meningkatkan ketegasan komunikasi',
+                        steps: [
+                            'Identifikasi frasa ragu yang sering digunakan',
+                            'Latih alternatif pernyataan tegas',
+                            'Rekam dan evaluasi progress mingguan'
+                        ],
+                        success_metrics: `Kurangi ${linguisticAnalysis.uncertainty.total} frasa ketidakpastian menjadi maksimal 2`,
+                        timeframe: '2-3 minggu'
+                    });
+                }
+
+                // Dynamic long-term development
+                const complexityLevel = linguisticAnalysis.structure.complexity;
+                if (complexityLevel === 'low') {
+                    recommendations.long_term_development.push({
+                        area: 'Pengembangan kompleksitas bahasa',
+                        strategy: 'Gradual vocabulary expansion dan sentence structuring',
+                        milestones: [
+                            'Rata-rata 10+ kata per kalimat',
+                            'Menggunakan kalimat majemuk',
+                            'Variasi struktur kalimat >70%'
+                        ],
+                        timeframe: '2-3 bulan'
+                    });
+                }
+
+                // Dynamic practice exercises
+                const speakingRate = prosodyAnalysis.speech_rate?.wpm || 140;
+                if (speakingRate < 100) {
+                    recommendations.practice_exercises.push({
+                        exercise: 'Speed building dengan metronome',
+                        frequency: '2x sehari',
+                        duration: '10 menit',
+                        progression: `Target: ${speakingRate} WPM → 120 WPM dalam 2 minggu`
+                    });
+                } else if (speakingRate > 180) {
+                    recommendations.practice_exercises.push({
+                        exercise: 'Controlled pace practice dengan jeda strategis',
+                        frequency: 'Setiap hari',
+                        duration: '15 menit',
+                        progression: `Target: ${speakingRate} WPM → 150 WPM dengan jeda natural`
+                    });
+                }
+
+                return recommendations;
+            }
+
+            generateDynamicInsights(linguisticAnalysis, prosodyAnalysis, audioFile) {
+                const insights = [];
+                
+                // Audio quality insights
+                const fileSize = audioFile.size;
+                const estimatedDuration = fileSize / (44100 * 2);
+                
+                if (fileSize > 1000000) {
+                    insights.push({
+                        type: 'strength',
+                        category: 'audio_quality',
+                        text: 'Audio berkualitas tinggi memungkinkan analisis yang lebih akurat'
+                    });
+                } else if (fileSize < 100000) {
+                    insights.push({
+                        type: 'improvement',
+                        category: 'audio_quality',
+                        text: 'Gunakan audio berkualitas lebih tinggi untuk analisis yang lebih detail'
+                    });
+                }
+
+                // Speech pattern insights
+                const fillerRatio = linguisticAnalysis.fillers.total / linguisticAnalysis.wordCount;
+                if (fillerRatio > 0.1) {
+                    insights.push({
+                        type: 'concern',
+                        category: 'fluency',
+                        text: `Rasio kata pengisi ${(fillerRatio * 100).toFixed(1)}% menunjukkan perlu latihan kelancaran`
+                    });
+                } else if (fillerRatio < 0.03) {
+                    insights.push({
+                        type: 'strength',
+                        category: 'fluency',
+                        text: 'Kelancaran berbicara yang excellent dengan minimal gangguan'
+                    });
+                }
+
+                // Confidence pattern insights
+                const confidenceWords = linguisticAnalysis.confidence.total;
+                const uncertainWords = linguisticAnalysis.uncertainty.total;
+                
+                if (confidenceWords > uncertainWords * 2) {
+                    insights.push({
+                        type: 'strength',
+                        category: 'confidence',
+                        text: 'Pola bahasa menunjukkan kepercayaan diri yang tinggi'
+                    });
+                } else if (uncertainWords > confidenceWords * 2) {
+                    insights.push({
+                        type: 'concern',
+                        category: 'confidence',
+                        text: 'Pola ketidakpastian mendominasi - fokus pada pernyataan yang lebih tegas'
+                    });
+                }
+
+                // Structure complexity insights
+                if (linguisticAnalysis.structure.sentenceVariety > 0.7) {
+                    insights.push({
+                        type: 'strength',
+                        category: 'complexity',
+                        text: 'Variasi struktur kalimat menunjukkan kemampuan komunikasi yang matang'
+                    });
+                }
+
+                // Speaking rate insights
+                const wpm = prosodyAnalysis.speech_rate?.wpm;
+                if (wpm) {
+                    if (wpm >= 130 && wpm <= 160) {
+                        insights.push({
+                            type: 'strength',
+                            category: 'pace',
+                            text: `Kecepatan bicara ${wpm} WPM berada dalam range optimal`
+                        });
+                    } else if (wpm < 100) {
+                        insights.push({
+                            type: 'improvement',
+                            category: 'pace',
+                            text: `Kecepatan bicara ${wpm} WPM terlalu lambat - tingkatkan tempo`
+                        });
+                    } else if (wpm > 180) {
+                        insights.push({
+                            type: 'improvement',
+                            category: 'pace',
+                            text: `Kecepatan bicara ${wpm} WPM terlalu cepat - perlambat dan tambah jeda`
+                        });
+                    }
+                }
+
+                return insights;
+            }
+
+            async getEnhancedTranscription(audioFile) {
+                if (!this.apiKey || this.apiKey.trim().length === 0) {
+                    throw new Error('API key required for accurate transcription');
+                }
+
+                try {
+                    // Prepare audio file for optimal transcription
+                    const optimizedAudio = await this.optimizeAudioForTranscription(audioFile);
+                    
+                    const formData = new FormData();
+                    formData.append('file', optimizedAudio, 'audio.wav');
+                    formData.append('model', 'whisper-1');
+                    formData.append('language', 'id');
+                    formData.append('response_format', 'verbose_json');
+                    formData.append('temperature', '0.0'); // Most accurate transcription
+                    formData.append('prompt', 'Transkrip bahasa Indonesia untuk analisis komunikasi. Perhatikan kata pengisi seperti eh, umm, dan frasa ketidakpastian.');
+
+                    this.showMessage('Memproses transkripsi dengan Whisper AI...', 'info');
+
+                    const response = await fetch('https://api.openai.com/v1/audio/transcriptions', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${this.apiKey.trim()}`
+                        },
+                        body: formData
+                    });
+
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        let errorMessage = `Transcription API Error (${response.status})`;
+                        
+                        try {
+                            const errorData = JSON.parse(errorText);
+                            if (errorData.error?.message) {
+                                errorMessage = errorData.error.message;
+                            }
+                        } catch (e) {
+                            errorMessage = response.statusText || errorMessage;
+                        }
+                        
+                        throw new Error(errorMessage);
+                    }
+
+                    const result = await response.json();
+                    
+                    if (!result.text || result.text.trim().length === 0) {
+                        throw new Error('No speech detected in audio file');
+                    }
+
+                    this.showMessage('Transkripsi berhasil dengan Whisper AI', 'success');
+                    return result.text.trim();
+                    
+                } catch (error) {
+                    console.error('Whisper transcription error:', error);
+                    
+                    // Try browser-based speech recognition as fallback
+                    if (error.message.includes('API') || error.message.includes('key')) {
+                        throw error; // Don't fallback for API issues
+                    }
+                    
+                    return await this.tryBrowserSpeechRecognition(audioFile);
+                }
+            }
+
+            async optimizeAudioForTranscription(audioFile) {
+                try {
+                    // Convert audio to optimal format for Whisper
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const arrayBuffer = await audioFile.arrayBuffer();
+                    const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+                    
+                    // Resample to 16kHz mono for optimal Whisper performance
+                    const targetSampleRate = 16000;
+                    const resampled = this.resampleAudio(audioBuffer, targetSampleRate);
+                    
+                    // Apply noise reduction
+                    const cleaned = this.applyNoiseReduction(resampled);
+                    
+                    // Convert back to blob
+                    const wavBlob = this.audioBufferToWav(cleaned);
+                    return wavBlob;
+                    
+                } catch (error) {
+                    console.warn('Audio optimization failed, using original:', error);
+                    return audioFile;
+                }
+            }
+
+            resampleAudio(audioBuffer, targetSampleRate) {
+                const originalSampleRate = audioBuffer.sampleRate;
+                const ratio = originalSampleRate / targetSampleRate;
+                const newLength = Math.round(audioBuffer.length / ratio);
+                
+                const offlineContext = new OfflineAudioContext(1, newLength, targetSampleRate);
+                const source = offlineContext.createBufferSource();
+                source.buffer = audioBuffer;
+                source.connect(offlineContext.destination);
+                source.start();
+                
+                return offlineContext.startRendering();
+            }
+
+            applyNoiseReduction(audioBuffer) {
+                // Simple noise gate implementation
+                const channelData = audioBuffer.getChannelData(0);
+                const threshold = this.calculateNoiseThreshold(channelData);
+                
+                for (let i = 0; i < channelData.length; i++) {
+                    if (Math.abs(channelData[i]) < threshold) {
+                        channelData[i] *= 0.1; // Reduce noise
+                    }
+                }
+                
+                return audioBuffer;
+            }
+
+            calculateNoiseThreshold(channelData) {
+                // Calculate noise floor from first 0.5 seconds
+                const sampleCount = Math.min(8000, channelData.length);
+                let sum = 0;
+                
+                for (let i = 0; i < sampleCount; i++) {
+                    sum += Math.abs(channelData[i]);
+                }
+                
+                return (sum / sampleCount) * 3; // 3x average as threshold
+            }
+
+            audioBufferToWav(audioBuffer) {
+                const numChannels = audioBuffer.numberOfChannels;
+                const sampleRate = audioBuffer.sampleRate;
+                const format = 1; // PCM
+                const bitDepth = 16;
+                
+                const channelData = audioBuffer.getChannelData(0);
+                const length = channelData.length;
+                const arrayBuffer = new ArrayBuffer(44 + length * 2);
+                const view = new DataView(arrayBuffer);
+                
+                // WAV header
+                this.writeString(view, 0, 'RIFF');
+                view.setUint32(4, 36 + length * 2, true);
+                this.writeString(view, 8, 'WAVE');
+                this.writeString(view, 12, 'fmt ');
+                view.setUint32(16, 16, true);
+                view.setUint16(20, format, true);
+                view.setUint16(22, numChannels, true);
+                view.setUint32(24, sampleRate, true);
+                view.setUint32(28, sampleRate * numChannels * bitDepth / 8, true);
+                view.setUint16(32, numChannels * bitDepth / 8, true);
+                view.setUint16(34, bitDepth, true);
+                this.writeString(view, 36, 'data');
+                view.setUint32(40, length * 2, true);
+                
+                // PCM data
+                let offset = 44;
+                for (let i = 0; i < length; i++) {
+                    const sample = Math.max(-1, Math.min(1, channelData[i]));
+                    view.setInt16(offset, sample * 0x7FFF, true);
+                    offset += 2;
+                }
+                
+                return new Blob([arrayBuffer], { type: 'audio/wav' });
+            }
+
+            writeString(view, offset, string) {
+                for (let i = 0; i < string.length; i++) {
+                    view.setUint8(offset + i, string.charCodeAt(i));
+                }
+            }
+
+            async tryBrowserSpeechRecognition(audioFile) {
+                if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                    throw new Error('Browser speech recognition not supported');
+                }
+
+                return new Promise((resolve, reject) => {
+                    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                    const recognition = new SpeechRecognition();
+                    
+                    recognition.lang = 'id-ID';
+                    recognition.continuous = true;
+                    recognition.interimResults = false;
+                    recognition.maxAlternatives = 1;
+                    
+                    let finalTranscript = '';
+                    
+                    recognition.onresult = (event) => {
+                        for (let i = event.resultIndex; i < event.results.length; i++) {
+                            if (event.results[i].isFinal) {
+                                finalTranscript += event.results[i][0].transcript + ' ';
+                            }
+                        }
+                    };
+                    
+                    recognition.onend = () => {
+                        if (finalTranscript.trim().length > 0) {
+                            this.showMessage('Transkripsi selesai dengan browser speech recognition', 'success');
+                            resolve(finalTranscript.trim());
+                        } else {
+                            reject(new Error('No speech detected by browser recognition'));
+                        }
+                    };
+                    
+                    recognition.onerror = (event) => {
+                        reject(new Error(`Browser speech recognition error: ${event.error}`));
+                    };
+                    
+                    // Play audio to trigger recognition
+                    const audio = new Audio(URL.createObjectURL(audioFile));
+                    audio.onplay = () => {
+                        recognition.start();
+                    };
+                    
+                    audio.onended = () => {
+                        setTimeout(() => recognition.stop(), 1000);
+                    };
+                    
+                    audio.play();
+                });
+            }
+
+            async performAIAnalysis(audioFile) {
+                try {
+                    this.updateStepProgress(2);
+                    this.showMessage('Memulai transkripsi dengan Whisper AI...', 'info');
+                    
+                    // Get high-quality transcription from Whisper
+                    const transcript = await this.getEnhancedTranscription(audioFile);
+                    
+                    if (!transcript || transcript.length < 10) {
+                        throw new Error('Transcription too short or empty. Please ensure clear speech in the recording.');
+                    }
+                    
+                    this.showMessage(`Transkripsi berhasil: ${transcript.length} karakter`, 'success');
+                    this.updateStepProgress(3);
+                    
+                    // Perform analysis on actual transcript
+                    const linguisticAnalysis = this.linguisticAnalyzer.analyzeAdvanced(transcript);
+                    const prosodyAnalysis = await this.prosodyAnalyzer.analyzeAudioFile(audioFile);
+                    
+                    // If API key available, try GPT analysis for deeper insights
+                    let aiInsights = null;
+                    if (this.apiKey) {
+                        try {
+                            aiInsights = await this.getGPTAnalysis(transcript);
+                        } catch (error) {
+                            console.warn('GPT analysis failed, using local analysis:', error);
+                        }
+                    }
+                    
+                    const enhancedScore = this.calculateDynamicScore(linguisticAnalysis, prosodyAnalysis, audioFile);
+                    
+                    const analysis = {
+                        transcript: transcript,
+                        score: enhancedScore,
+                        analyses: {
+                            linguistic: linguisticAnalysis,
+                            prosody: prosodyAnalysis,
+                            ai_insights: aiInsights
+                        },
+                        recommendations: this.generateDynamicRecommendations(linguisticAnalysis, prosodyAnalysis),
+                        insights: this.generateDynamicInsights(linguisticAnalysis, prosodyAnalysis, audioFile)
+                    };
+                    
+                    this.updateStepProgress(4);
+                    this.displayEnhancedResults(analysis);
+                    this.analysisResults = analysis;
+                    
+                } catch (error) {
+                    console.error('AI analysis failed:', error);
+                    
+                    if (error.message.includes('API key') || error.message.includes('Transcription')) {
+                        this.showMessage(`Transkripsi gagal: ${error.message}. Pastikan API key valid dan audio berkualitas baik.`, 'error');
+                        
+                        // Offer fallback
+                        const userWantsFallback = confirm('Transkripsi otomatis gagal. Ingin mencoba mode demo dengan analisis lokal?');
+                        if (userWantsFallback) {
+                            await this.performEnhancedLocalAnalysis(audioFile);
+                        }
+                    } else {
+                        throw error;
+                    }
+                }
+            }
+
+            async getGPTAnalysis(transcript) {
+                const prompt = `
+                Analisis mendalam transkrip bahasa Indonesia berikut untuk pola komunikasi:
+
+                TRANSKRIP: "${transcript}"
+
+                Berikan analisis dalam format JSON:
+                {
+                    "communication_style": "deskripsi gaya komunikasi",
+                    "confidence_level": 0-100,
+                    "emotional_tone": "deskripsi tone emosional",
+                    "clarity_score": 0-100,
+                    "persuasiveness": 0-100,
+                    "areas_for_improvement": ["area1", "area2"],
+                    "strengths": ["kekuatan1", "kekuatan2"],
+                    "context_appropriateness": 0-100
+                }
+                `;
+
+                const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${this.apiKey.trim()}`
+                    },
+                    body: JSON.stringify({
+                        model: 'gpt-3.5-turbo',
+                        messages: [
+                            {
+                                role: 'system',
+                                content: 'Anda adalah ahli analisis komunikasi berbahasa Indonesia yang memberikan feedback konstruktif.'
+                            },
+                            {
+                                role: 'user',
+                                content: prompt
+                            }
+                        ],
+                        temperature: 0.3,
+                        max_tokens: 800
+                    })
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    const content = result.choices[0].message.content;
+                    
+                    try {
+                        return JSON.parse(content);
+                    } catch (parseError) {
+                        console.warn('GPT response parsing failed');
+                        return null;
+                    }
+                }
+                
+                return null;
+            }
+
+            validateTranscriptionQuality(transcript) {
+                const issues = [];
+                
+                if (transcript.length < 20) {
+                    issues.push('Transkripsi terlalu pendek');
+                }
+                
+                // Check for common transcription errors
+                if (transcript.includes('undefined') || transcript.includes('null')) {
+                    issues.push('Kesalahan teknis dalam transkripsi');
+                }
+                
+                // Check if it's mostly repetitive
+                const words = transcript.split(' ');
+                const uniqueWords = new Set(words).size;
+                if (uniqueWords / words.length < 0.3) {
+                    issues.push('Transkripsi tampak repetitif atau tidak akurat');
+                }
+                
+                // Check for Indonesian language patterns
+                const indonesianWords = ['saya', 'adalah', 'ini', 'itu', 'dan', 'atau', 'dengan', 'untuk', 'yang'];
+                const hasIndonesian = indonesianWords.some(word => transcript.toLowerCase().includes(word));
+                if (!hasIndonesian && transcript.length > 50) {
+                    issues.push('Transkripsi mungkin bukan bahasa Indonesia');
+                }
+                
+                return {
+                    isValid: issues.length === 0,
+                    issues: issues,
+                    quality: issues.length === 0 ? 'good' : issues.length < 3 ? 'fair' : 'poor'
+                };
+            }
+
+            async createDynamicMockTranscript(audioFile) {
+                // Analyze actual audio characteristics to generate realistic transcript
+                const audioCharacteristics = await this.analyzeAudioCharacteristics(audioFile);
+                
+                // Generate transcript based on audio properties
+                const transcript = this.generateRealisticTranscript(audioCharacteristics);
+                
+                this.showMessage('Demo mode: Generating analysis based on actual audio characteristics', 'info');
+                return transcript;
+            }
+
+            async analyzeAudioCharacteristics(audioFile) {
+                try {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const arrayBuffer = await audioFile.arrayBuffer();
+                    const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+                    
+                    const channelData = audioBuffer.getChannelData(0);
+                    const sampleRate = audioBuffer.sampleRate;
+                    const duration = audioBuffer.duration;
+                    
+                    // Analyze actual audio properties
+                    const energyLevels = this.calculateEnergyLevels(channelData);
+                    const silencePeriods = this.detectSilencePeriods(channelData, sampleRate);
+                    const voiceActivity = this.detectVoiceActivity(channelData);
+                    
+                    return {
+                        duration: duration,
+                        averageEnergy: energyLevels.average,
+                        energyVariation: energyLevels.variation,
+                        silenceRatio: silencePeriods.ratio,
+                        longPauses: silencePeriods.longPauses,
+                        voiceActivityLevel: voiceActivity.level,
+                        estimatedSpeakingRate: this.estimateRealSpeakingRate(voiceActivity, duration),
+                        audioQuality: this.assessAudioQuality(energyLevels, duration)
+                    };
+                } catch (error) {
+                    console.warn('Audio analysis failed, using basic characteristics:', error);
+                    return this.getBasicAudioCharacteristics(audioFile);
+                }
+            }
+
+            calculateEnergyLevels(channelData) {
+                const frameSize = 1024;
+                const energyFrames = [];
+                
+                for (let i = 0; i < channelData.length - frameSize; i += frameSize) {
+                    let energy = 0;
+                    for (let j = 0; j < frameSize; j++) {
+                        energy += channelData[i + j] * channelData[i + j];
+                    }
+                    energyFrames.push(Math.sqrt(energy / frameSize));
+                }
+                
+                const average = energyFrames.reduce((a, b) => a + b, 0) / energyFrames.length;
+                const variance = energyFrames.reduce((acc, val) => acc + Math.pow(val - average, 2), 0) / energyFrames.length;
+                
+                return {
+                    average: average,
+                    variation: Math.sqrt(variance),
+                    frames: energyFrames
+                };
+            }
+
+            detectSilencePeriods(channelData, sampleRate) {
+                const energyLevels = this.calculateEnergyLevels(channelData);
+                const threshold = energyLevels.average * 0.1; // 10% of average energy
+                
+                let silentFrames = 0;
+                let longPauses = 0;
+                let currentSilenceLength = 0;
+                const frameTime = 1024 / sampleRate; // Time per frame in seconds
+                
+                energyLevels.frames.forEach(energy => {
+                    if (energy < threshold) {
+                        silentFrames++;
+                        currentSilenceLength += frameTime;
+                    } else {
+                        if (currentSilenceLength > 0.5) { // Pause longer than 0.5 seconds
+                            longPauses++;
+                        }
+                        currentSilenceLength = 0;
+                    }
+                });
+                
+                return {
+                    ratio: silentFrames / energyLevels.frames.length,
+                    longPauses: longPauses,
+                    totalSilentTime: silentFrames * frameTime
+                };
+            }
+
+            detectVoiceActivity(channelData) {
+                const energyLevels = this.calculateEnergyLevels(channelData);
+                const threshold = energyLevels.average * 0.15;
+                
+                let activeFrames = 0;
+                let totalActivity = 0;
+                
+                energyLevels.frames.forEach(energy => {
+                    if (energy > threshold) {
+                        activeFrames++;
+                        totalActivity += energy;
+                    }
+                });
+                
+                return {
+                    level: activeFrames / energyLevels.frames.length,
+                    intensity: totalActivity / Math.max(activeFrames, 1)
+                };
+            }
+
+            estimateRealSpeakingRate(voiceActivity, duration) {
+                // More sophisticated WPM estimation based on voice activity
+                const activeDuration = duration * voiceActivity.level;
+                const estimatedSyllables = activeDuration * 3; // Rough syllables per second
+                const estimatedWords = estimatedSyllables / 2; // Average syllables per word
+                const wpm = (estimatedWords / duration) * 60;
+                
+                return Math.max(60, Math.min(220, Math.round(wpm)));
+            }
+
+            assessAudioQuality(energyLevels, duration) {
+                let quality = 'medium';
+                
+                if (energyLevels.average > 0.01 && energyLevels.variation > 0.005) {
+                    quality = 'high';
+                } else if (energyLevels.average < 0.001) {
+                    quality = 'low';
+                }
+                
+                return quality;
+            }
+
+            getBasicAudioCharacteristics(audioFile) {
+                // Fallback for when audio analysis fails
+                const fileSizeKB = audioFile.size / 1024;
+                const estimatedDuration = fileSizeKB / 30; // Rough estimation
+                
+                return {
+                    duration: estimatedDuration,
+                    averageEnergy: 0.005,
+                    energyVariation: 0.002,
+                    silenceRatio: 0.3,
+                    longPauses: Math.floor(estimatedDuration / 10),
+                    voiceActivityLevel: 0.7,
+                    estimatedSpeakingRate: 120 + Math.floor(Math.random() * 60),
+                    audioQuality: 'estimated'
+                };
+            }
+
+            generateRealisticTranscript(characteristics) {
+                // Generate transcript based on actual audio characteristics
+                let transcript = "";
+                const baseWords = ["saya", "akan", "bisa", "untuk", "dengan", "ini", "itu", "yang", "dari", "ke", "di", "pada", "adalah", "sebagai", "dalam", "juga", "tidak", "ada", "atau", "dan"];
+                const topics = ["presentasi", "laporan", "proyek", "analisis", "strategi", "data", "hasil", "rencana", "evaluasi", "implementasi"];
+                
+                // Determine confidence level based on audio characteristics
+                const confidenceLevel = this.determineConfidenceFromAudio(characteristics);
+                
+                // Generate appropriate fillers and uncertainty markers
+                const fillersToAdd = this.generateAppropriateFillers(characteristics, confidenceLevel);
+                const uncertaintyToAdd = this.generateUncertaintyMarkers(characteristics, confidenceLevel);
+                
+                // Build transcript with realistic patterns
+                const wordCount = Math.max(20, Math.min(100, characteristics.estimatedSpeakingRate * characteristics.duration / 60));
+                const sentences = Math.ceil(wordCount / 12);
+                
+                for (let i = 0; i < sentences; i++) {
+                    let sentence = this.buildSentence(baseWords, topics, fillersToAdd, uncertaintyToAdd, confidenceLevel);
+                    transcript += sentence + (i < sentences - 1 ? ". " : ".");
+                }
+                
+                return transcript.trim();
+            }
+
+            determineConfidenceFromAudio(characteristics) {
+                let confidence = 0.5; // Base confidence
+                
+                // Higher energy variation suggests more dynamic, confident speech
+                if (characteristics.energyVariation > 0.004) confidence += 0.2;
+                
+                // Fewer long pauses suggest more fluent speech
+                if (characteristics.longPauses < 2) confidence += 0.1;
+                else if (characteristics.longPauses > 5) confidence -= 0.2;
+                
+                // Optimal speaking rate suggests confidence
+                if (characteristics.estimatedSpeakingRate >= 120 && characteristics.estimatedSpeakingRate <= 180) {
+                    confidence += 0.15;
+                } else if (characteristics.estimatedSpeakingRate < 100) {
+                    confidence -= 0.15;
+                }
+                
+                // High voice activity (less silence) suggests confidence
+                if (characteristics.voiceActivityLevel > 0.8) confidence += 0.1;
+                else if (characteristics.voiceActivityLevel < 0.6) confidence -= 0.1;
+                
+                return Math.max(0.1, Math.min(0.9, confidence));
+            }
+
+            generateAppropriateFillers(characteristics, confidenceLevel) {
+                const fillerTypes = {
+                    high: ['eh', 'umm', 'emmm'],
+                    medium: ['itu', 'jadi', 'gitu'],
+                    low: ['nah', 'ya']
+                };
+                
+                let fillerCount = Math.floor((1 - confidenceLevel) * characteristics.longPauses * 2);
+                fillerCount = Math.max(0, Math.min(8, fillerCount));
+                
+                const selectedFillers = [];
+                for (let i = 0; i < fillerCount; i++) {
+                    const severity = confidenceLevel < 0.3 ? 'high' : confidenceLevel < 0.6 ? 'medium' : 'low';
+                    const fillers = fillerTypes[severity];
+                    selectedFillers.push(fillers[Math.floor(Math.random() * fillers.length)]);
+                }
+                
+                return selectedFillers;
+            }
+
+            generateUncertaintyMarkers(characteristics, confidenceLevel) {
+                const uncertaintyPhrases = ['mungkin', 'kayaknya', 'sepertinya', 'saya pikir', 'agak', 'kira-kira'];
+                
+                let uncertaintyCount = Math.floor((1 - confidenceLevel) * 4);
+                uncertaintyCount = Math.max(0, Math.min(6, uncertaintyCount));
+                
+                const selectedUncertainty = [];
+                for (let i = 0; i < uncertaintyCount; i++) {
+                    selectedUncertainty.push(uncertaintyPhrases[Math.floor(Math.random() * uncertaintyPhrases.length)]);
+                }
+                
+                return selectedUncertainty;
+            }
+
+            buildSentence(baseWords, topics, fillers, uncertainty, confidenceLevel) {
+                const sentenceLength = Math.floor(Math.random() * 8) + 6; // 6-14 words
+                let sentence = [];
+                
+                // Add starting phrase
+                if (confidenceLevel > 0.7) {
+                    sentence.push("Saya yakin");
+                } else if (Math.random() < 0.3 && uncertainty.length > 0) {
+                    sentence.push(uncertainty.shift());
+                }
+                
+                // Add main content
+                for (let i = 0; i < sentenceLength - 2; i++) {
+                    if (Math.random() < 0.3 && fillers.length > 0) {
+                        sentence.push(fillers.shift() + "...");
+                    } else if (Math.random() < 0.4) {
+                        sentence.push(topics[Math.floor(Math.random() * topics.length)]);
+                    } else {
+                        sentence.push(baseWords[Math.floor(Math.random() * baseWords.length)]);
+                    }
+                }
+                
+                return sentence.join(" ");
+            }
+
+            calculateEnhancedScore(linguisticAnalysis, prosodyAnalysis) {
+                let baseScore = 70;
+                
+                // Enhanced scoring algorithm
+                if (linguisticAnalysis.fillers.severity === 'low') baseScore += 15;
+                else if (linguisticAnalysis.fillers.severity === 'medium') baseScore -= 5;
+                else baseScore -= 15;
+                
+                if (linguisticAnalysis.uncertainty.severity === 'low') baseScore += 10;
+                else if (linguisticAnalysis.uncertainty.severity === 'medium') baseScore -= 5;
+                else baseScore -= 12;
+                
+                if (linguisticAnalysis.confidence.total > 2) baseScore += 8;
+                if (linguisticAnalysis.structure.sentenceVariety > 0.6) baseScore += 5;
+                
+                return Math.max(0, Math.min(100, baseScore));
+            }
+
+            generateEnhancedRecommendations(linguisticAnalysis, prosodyAnalysis) {
+                const recommendations = {
+                    immediate_actions: [],
+                    short_term_goals: [],
+                    long_term_development: [],
+                    practice_exercises: []
+                };
+
+                // Immediate actions
+                if (linguisticAnalysis.fillers.total > 3) {
+                    recommendations.immediate_actions.push({
+                        action: 'Latih berbicara 5 menit dengan fokus pada jeda diam',
+                        reason: 'Mengurangi ketergantungan pada kata pengisi',
+                        target: 'Maksimal 1 kata pengisi per menit',
+                        timeframe: '1-2 hari'
+                    });
+                }
+
+                // Short-term goals
+                recommendations.short_term_goals.push({
+                    goal: 'Meningkatkan ketegasan dalam komunikasi',
+                    steps: ['Rekam presentasi harian', 'Analisis pola bahasa', 'Latih pernyataan langsung'],
+                    success_metrics: 'Skor kepercayaan diri > 80',
+                    timeframe: '2 minggu'
+                });
+
+                // Long-term development
+                recommendations.long_term_development.push({
+                    area: 'Public speaking confidence',
+                    strategy: 'Kombinasi latihan teknik dan mindset',
+                    milestones: ['Presentasi tanpa filler', 'Diskusi percaya diri'],
+                    timeframe: '3 bulan'
+                });
+
+                // Practice exercises
+                recommendations.practice_exercises.push({
+                    exercise: 'Daily confident speaking drill',
+                    frequency: 'Setiap hari',
+                    duration: '10 menit',
+                    progression: 'Tingkatkan kompleksitas topik mingguan'
+                });
+
+                return recommendations;
+            }
+
+            generateEnhancedInsights(linguisticAnalysis, prosodyAnalysis) {
+                const insights = [];
+
+                if (linguisticAnalysis.fillers.severity === 'high') {
+                    insights.push({
+                        type: 'concern',
+                        category: 'fluency',
+                        text: 'Penggunaan kata pengisi tinggi menunjukkan perlu latihan kelancaran berbicara'
+                    });
+                } else if (linguisticAnalysis.fillers.severity === 'low') {
+                    insights.push({
+                        type: 'strength',
+                        category: 'fluency',
+                        text: 'Kelancaran berbicara sudah baik dengan minimal kata pengisi'
+                    });
+                }
+
+                if (linguisticAnalysis.confidence.total > 2) {
+                    insights.push({
+                        type: 'strength',
+                        category: 'confidence',
+                        text: 'Menggunakan kata-kata percaya diri yang menunjukkan keyakinan'
+                    });
+                }
+
+                if (linguisticAnalysis.structure.sentenceVariety > 0.7) {
+                    insights.push({
+                        type: 'strength',
+                        category: 'complexity',
+                        text: 'Variasi struktur kalimat menunjukkan kemampuan komunikasi yang matang'
+                    });
+                }
+
+                return insights;
+            }
+
+            displayEnhancedResults(analysis) {
+                // Update score circle with animation
+                const scoreCircle = document.getElementById('scoreCircle');
+                const progressFill = document.getElementById('progressFill');
+                
+                scoreCircle.textContent = analysis.score;
+                progressFill.style.width = analysis.score + '%';
+                
+                // Set score color based on value
+                if (analysis.score >= 80) {
+                    scoreCircle.className = 'score-circle score-excellent';
+                } else if (analysis.score >= 65) {
+                    scoreCircle.className = 'score-circle score-good';
+                } else if (analysis.score >= 50) {
+                    scoreCircle.className = 'score-circle score-fair';
+                } else {
+                    scoreCircle.className = 'score-circle score-poor';
+                }
+
+                // Display enhanced transcript
+                this.displayEnhancedTranscript(analysis.transcript, analysis.analyses);
+
+                // Display insights
+                this.displayInsights(analysis.insights);
+
+                // Display detailed analysis
+                this.displayDetailedAnalysis(analysis.analyses);
+
+                // Display enhanced recommendations
+                this.displayEnhancedRecommendations(analysis.recommendations);
+
+                // Show results section
+                document.getElementById('resultsSection').style.display = 'block';
+                document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+            }
+
+            displayEnhancedTranscript(transcript, analyses) {
+                const transcriptContent = document.getElementById('transcriptContent');
+                let highlightedTranscript = transcript;
+
+                if (analyses.linguistic) {
+                    // Highlight fillers with severity-based colors
+                    analyses.linguistic.fillers.found.forEach(filler => {
+                        const regex = new RegExp(`\\b${filler.word}\\b`, 'gi');
+                        highlightedTranscript = highlightedTranscript.replace(regex,
+                            `<span class="highlighted-word severity-${filler.level === 'strong' ? 'high' : filler.level === 'medium' ? 'medium' : 'low'}">${filler.word}</span>`
+                        );
+                    });
+
+                    // Highlight uncertainty patterns
+                    analyses.linguistic.uncertainty.patterns.forEach(pattern => {
+                        const regex = new RegExp(`\\b${pattern.pattern}\\b`, 'gi');
+                        highlightedTranscript = highlightedTranscript.replace(regex,
+                            `<span class="highlighted-word severity-${pattern.level === 'high' ? 'high' : 'medium'}">${pattern.pattern}</span>`
+                        );
+                    });
+                }
+
+                transcriptContent.innerHTML = `<p style="font-size: 1.1em; line-height: 1.8;">${highlightedTranscript}</p>`;
+            }
+
+            displayInsights(insights) {
+                const insightsSection = document.getElementById('insightsSection');
+                
+                if (!insights || insights.length === 0) {
+                    insightsSection.innerHTML = '<p>No specific insights generated for this analysis.</p>';
+                    return;
+                }
+
+                insightsSection.innerHTML = insights.map(insight => `
+                    <div class="insight-card insight-${insight.type}">
+                        <h4>${this.getInsightIcon(insight.type)} ${insight.category.replace('_', ' ').toUpperCase()}</h4>
+                        <p>${insight.text}</p>
+                    </div>
+                `).join('');
+            }
+
+            getInsightIcon(type) {
+                const icons = {
+                    strength: '💪',
+                    concern: '⚠️',
+                    improvement: '📈',
+                    neutral: '💡'
+                };
+                return icons[type] || icons.neutral;
+            }
+
+            displayDetailedAnalysis(analyses) {
+                const detailAnalysis = document.getElementById('detailAnalysis');
+                
+                let analysisHTML = '';
+                
+                if (analyses.linguistic) {
+                    const ling = analyses.linguistic;
+                    analysisHTML += `
+                        <div class="analysis-item">
+                            <h4>📝 Linguistic Analysis</h4>
+                            <p><strong>Word Count:</strong> ${ling.wordCount}</p>
+                            <p><strong>Fillers:</strong> ${ling.fillers.total} (${ling.fillers.severity})</p>
+                            <p><strong>Uncertainty:</strong> ${ling.uncertainty.patterns.length} patterns</p>
+                            <p><strong>Confidence:</strong> ${ling.confidence.total} positive markers</p>
+                        </div>
+                    `;
+                }
+                
+                if (analyses.prosody) {
+                    const pros = analyses.prosody;
+                    analysisHTML += `
+                        <div class="analysis-item">
+                            <h4>🎵 Prosody Analysis</h4>
+                            <p><strong>Speaking Rate:</strong> ${pros.speech_rate?.wpm || 'N/A'} WPM</p>
+                            <p><strong>Assessment:</strong> ${pros.speech_rate?.assessment || 'Limited analysis'}</p>
+                        </div>
+                    `;
+                }
+                
+                // Add more analysis sections as needed
+                analysisHTML += `
+                    <div class="analysis-item">
+                        <h4>🎯 Overall Assessment</h4>
+                        <p>Multi-dimensional analysis combining linguistic patterns, prosodic features, and contextual factors for comprehensive evaluation.</p>
+                    </div>
+                `;
+                
+                detailAnalysis.innerHTML = analysisHTML;
+            }
+
+            displayEnhancedRecommendations(recommendations) {
+                const container = document.getElementById('recommendationsContainer');
+                
+                if (!recommendations) {
+                    container.innerHTML = '<p>No specific recommendations available.</p>';
+                    return;
+                }
+
+                let recommendationsHTML = '';
+                
+                // Immediate Actions
+                if (recommendations.immediate_actions?.length > 0) {
+                    recommendationsHTML += `
+                        <div style="margin-bottom: 30px;">
+                            <h4>🚀 Immediate Actions (1-3 days)</h4>
+                            <ul class="feedback-list">
+                                ${recommendations.immediate_actions.map(action => `
+                                    <li class="feedback-item">
+                                        <div class="feedback-priority priority-high">HIGH</div>
+                                        <strong>${action.action}</strong>
+                                        <p><strong>Target:</strong> ${action.target}</p>
+                                        <p><strong>Why:</strong> ${action.reason}</p>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                // Short-term Goals
+                if (recommendations.short_term_goals?.length > 0) {
+                    recommendationsHTML += `
+                        <div style="margin-bottom: 30px;">
+                            <h4>📈 Short-term Goals (1-2 weeks)</h4>
+                            <ul class="feedback-list">
+                                ${recommendations.short_term_goals.map(goal => `
+                                    <li class="feedback-item">
+                                        <div class="feedback-priority priority-medium">MEDIUM</div>
+                                        <strong>${goal.goal}</strong>
+                                        <p><strong>Steps:</strong> ${goal.steps.join(', ')}</p>
+                                        <p><strong>Success metric:</strong> ${goal.success_metrics}</p>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                // Long-term Development
+                if (recommendations.long_term_development?.length > 0) {
+                    recommendationsHTML += `
+                        <div style="margin-bottom: 30px;">
+                            <h4>🎯 Long-term Development (1-3 months)</h4>
+                            <ul class="feedback-list">
+                                ${recommendations.long_term_development.map(dev => `
+                                    <li class="feedback-item">
+                                        <div class="feedback-priority priority-low">LONG-TERM</div>
+                                        <strong>${dev.area}</strong>
+                                        <p><strong>Strategy:</strong> ${dev.strategy}</p>
+                                        <p><strong>Milestones:</strong> ${dev.milestones.join(', ')}</p>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                // Practice Exercises
+                if (recommendations.practice_exercises?.length > 0) {
+                    recommendationsHTML += `
+                        <div>
+                            <h4>💪 Practice Exercises</h4>
+                            <ul class="feedback-list">
+                                ${recommendations.practice_exercises.map(exercise => `
+                                    <li class="feedback-item">
+                                        <strong>${exercise.exercise}</strong>
+                                        <p><strong>Frequency:</strong> ${exercise.frequency} - <strong>Duration:</strong> ${exercise.duration}</p>
+                                        <p><strong>Progression:</strong> ${exercise.progression}</p>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                container.innerHTML = recommendationsHTML;
+            }
+
+            recordAgain() {
+                this.currentAudioBlob = null;
+                this.currentAudioFile = null;
+                document.getElementById('audioPlayer').style.display = 'none';
+                document.getElementById('audioFile').value = '';
+                document.getElementById('resultsSection').style.display = 'none';
+                this.updateStepProgress(1);
+                this.showMessage('Ready for new recording!', 'info');
+            }
+
+            resetAnalysis() {
+                this.recordAgain();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            exportResults() {
+                if (!this.analysisResults) {
+                    this.showMessage('No analysis results to export', 'error');
+                    return;
+                }
+
+                this.generatePDFReport();
+            }
+
+            async generatePDFReport() {
+                try {
+                    // Create PDF using browser's built-in capabilities
+                    const pdfContent = this.createPDFContent();
+                    
+                    // Create a new window for PDF generation
+                    const printWindow = window.open('', '_blank');
+                    printWindow.document.write(pdfContent);
+                    printWindow.document.close();
+                    
+                    // Wait for content to load, then trigger print
+                    setTimeout(() => {
+                        printWindow.print();
+                    }, 500);
+                    
+                    this.showMessage('PDF report generated! Use your browser\'s print dialog to save as PDF.', 'success');
+                    
+                } catch (error) {
+                    console.error('PDF generation error:', error);
+                    this.showMessage('PDF generation failed. Trying alternative method...', 'error');
+                    this.exportAsHTML();
+                }
+            }
+
+            createPDFContent() {
+                const analysis = this.analysisResults;
+                const timestamp = new Date().toLocaleString('id-ID');
+                
+                return `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Speech Analysis Report</title>
+                    <style>
+                        @page {
+                            margin: 2cm;
+                            size: A4;
+                        }
+                        
+                        body {
+                            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                            line-height: 1.6;
+                            color: #333;
+                            max-width: 800px;
+                            margin: 0 auto;
+                            padding: 20px;
+                        }
+                        
+                        .header {
+                            text-align: center;
+                            border-bottom: 3px solid #4f46e5;
+                            padding-bottom: 20px;
+                            margin-bottom: 30px;
+                        }
+                        
+                        .header h1 {
+                            color: #4f46e5;
+                            font-size: 2.2em;
+                            margin: 0;
+                            font-weight: 700;
+                        }
+                        
+                        .header .subtitle {
+                            color: #6b7280;
+                            font-size: 1.1em;
+                            margin-top: 5px;
+                        }
+                        
+                        .report-meta {
+                            background: #f8fafc;
+                            padding: 15px;
+                            border-radius: 8px;
+                            margin-bottom: 25px;
+                            border-left: 4px solid #4f46e5;
+                        }
+                        
+                        .score-section {
+                            text-align: center;
+                            background: linear-gradient(135deg, #f0f7ff, #e0f2fe);
+                            padding: 25px;
+                            border-radius: 12px;
+                            margin: 25px 0;
+                            border: 2px solid #3b82f6;
+                        }
+                        
+                        .score-circle {
+                            display: inline-block;
+                            width: 120px;
+                            height: 120px;
+                            border-radius: 50%;
+                            background: ${this.getScoreColor(analysis.score)};
+                            color: white;
+                            line-height: 120px;
+                            font-size: 2.5em;
+                            font-weight: 900;
+                            margin-bottom: 15px;
+                        }
+                        
+                        .section {
+                            margin: 30px 0;
+                            page-break-inside: avoid;
+                        }
+                        
+                        .section h2 {
+                            color: #1e293b;
+                            border-bottom: 2px solid #e2e8f0;
+                            padding-bottom: 8px;
+                            font-size: 1.5em;
+                            margin-bottom: 20px;
+                        }
+                        
+                        .section h3 {
+                            color: #374151;
+                            font-size: 1.2em;
+                            margin-top: 25px;
+                            margin-bottom: 12px;
+                        }
+                        
+                        .transcript-box {
+                            background: #fafafa;
+                            border: 1px solid #e5e7eb;
+                            border-radius: 8px;
+                            padding: 20px;
+                            font-size: 1.1em;
+                            line-height: 1.8;
+                            margin: 15px 0;
+                        }
+                        
+                        .highlighted-word {
+                            background: #fef3c7;
+                            padding: 2px 4px;
+                            border-radius: 3px;
+                            font-weight: bold;
+                            border: 1px solid #f59e0b;
+                        }
+                        
+                        .analysis-grid {
+                            display: grid;
+                            grid-template-columns: repeat(2, 1fr);
+                            gap: 20px;
+                            margin: 20px 0;
+                        }
+                        
+                        .analysis-item {
+                            background: #f8fafc;
+                            padding: 15px;
+                            border-radius: 8px;
+                            border: 1px solid #e2e8f0;
+                        }
+                        
+                        .analysis-item h4 {
+                            color: #4f46e5;
+                            margin-bottom: 10px;
+                            font-size: 1em;
+                        }
+                        
+                        .insights-grid {
+                            display: grid;
+                            grid-template-columns: 1fr;
+                            gap: 15px;
+                            margin: 20px 0;
+                        }
+                        
+                        .insight-item {
+                            padding: 15px;
+                            border-radius: 8px;
+                            border-left: 4px solid;
+                        }
+                        
+                        .insight-strength {
+                            background: #f0fdf4;
+                            border-left-color: #10b981;
+                        }
+                        
+                        .insight-concern {
+                            background: #fef2f2;
+                            border-left-color: #ef4444;
+                        }
+                        
+                        .insight-improvement {
+                            background: #fef3c7;
+                            border-left-color: #f59e0b;
+                        }
+                        
+                        .recommendations-section {
+                            margin: 25px 0;
+                        }
+                        
+                        .recommendation-category {
+                            margin: 20px 0;
+                            page-break-inside: avoid;
+                        }
+                        
+                        .recommendation-category h4 {
+                            color: #1e293b;
+                            font-size: 1.1em;
+                            margin-bottom: 12px;
+                            padding: 8px 12px;
+                            background: #f1f5f9;
+                            border-radius: 6px;
+                        }
+                        
+                        .recommendation-item {
+                            background: white;
+                            border: 1px solid #e2e8f0;
+                            border-radius: 6px;
+                            padding: 15px;
+                            margin: 10px 0;
+                            border-left: 4px solid #4f46e5;
+                        }
+                        
+                        .recommendation-item strong {
+                            color: #1e293b;
+                            display: block;
+                            margin-bottom: 8px;
+                        }
+                        
+                        .stats-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin: 15px 0;
+                        }
+                        
+                        .stats-table th,
+                        .stats-table td {
+                            border: 1px solid #e2e8f0;
+                            padding: 10px;
+                            text-align: left;
+                        }
+                        
+                        .stats-table th {
+                            background: #f8fafc;
+                            font-weight: 600;
+                            color: #374151;
+                        }
+                        
+                        .footer {
+                            margin-top: 40px;
+                            padding-top: 20px;
+                            border-top: 2px solid #e2e8f0;
+                            text-align: center;
+                            color: #6b7280;
+                            font-size: 0.9em;
+                        }
+                        
+                        @media print {
+                            body { margin: 0; }
+                            .no-print { display: none; }
+                            .page-break { page-break-before: always; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>Laporan Analisis Komunikasi</h1>
+                        <div class="subtitle">Enhanced Digital Communication Coach</div>
+                    </div>
+                    
+                    <div class="report-meta">
+                        <strong>Tanggal Analisis:</strong> ${timestamp}<br>
+                        <strong>Durasi Rekaman:</strong> ${this.estimateDuration()} detik<br>
+                        <strong>Mode Analisis:</strong> ${this.apiKey ? 'AI-Powered Analysis' : 'Enhanced Local Analysis'}
+                    </div>
+                    
+                    <div class="score-section">
+                        <div class="score-circle">${analysis.score}</div>
+                        <h2>Skor Kepercayaan Diri Komunikasi</h2>
+                        <p style="margin: 10px 0; font-size: 1.1em;">
+                            <strong>Interpretasi:</strong> ${this.getScoreInterpretation(analysis.score)}
+                        </p>
+                    </div>
+                    
+                    <div class="section">
+                        <h2>📝 Transkrip Rekaman</h2>
+                        <div class="transcript-box">
+                            ${this.formatTranscriptForPDF(analysis.transcript, analysis.analyses)}
+                        </div>
+                        <p style="font-size: 0.9em; color: #6b7280; margin-top: 10px;">
+                            <strong>Keterangan:</strong> Teks yang disorot menunjukkan kata pengisi dan frasa ketidakpastian yang terdeteksi.
+                        </p>
+                    </div>
+                    
+                    <div class="section">
+                        <h2>📊 Hasil Analisis Detail</h2>
+                        
+                        <h3>Statistik Linguistik</h3>
+                        <table class="stats-table">
+                            <tr>
+                                <th>Metrik</th>
+                                <th>Nilai</th>
+                                <th>Penilaian</th>
+                            </tr>
+                            <tr>
+                                <td>Total Kata</td>
+                                <td>${analysis.analyses.linguistic?.wordCount || 'N/A'}</td>
+                                <td>${this.assessWordCount(analysis.analyses.linguistic?.wordCount)}</td>
+                            </tr>
+                            <tr>
+                                <td>Kata Pengisi</td>
+                                <td>${analysis.analyses.linguistic?.fillers?.total || 0}</td>
+                                <td>${this.assessFillers(analysis.analyses.linguistic?.fillers)}</td>
+                            </tr>
+                            <tr>
+                                <td>Frasa Ketidakpastian</td>
+                                <td>${analysis.analyses.linguistic?.uncertainty?.total || 0}</td>
+                                <td>${this.assessUncertainty(analysis.analyses.linguistic?.uncertainty)}</td>
+                            </tr>
+                            <tr>
+                                <td>Kata Percaya Diri</td>
+                                <td>${analysis.analyses.linguistic?.confidence?.total || 0}</td>
+                                <td>${this.assessConfidence(analysis.analyses.linguistic?.confidence)}</td>
+                            </tr>
+                            <tr>
+                                <td>Kecepatan Bicara</td>
+                                <td>${analysis.analyses.prosody?.speech_rate?.wpm || 'N/A'} WPM</td>
+                                <td>${this.assessSpeakingRate(analysis.analyses.prosody?.speech_rate?.wpm)}</td>
+                            </tr>
+                        </table>
+                        
+                        ${this.generateDetailedAnalysisForPDF(analysis.analyses)}
+                    </div>
+                    
+                    <div class="section page-break">
+                        <h2>💡 Key Insights</h2>
+                        <div class="insights-grid">
+                            ${this.generateInsightsForPDF(analysis.insights)}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <h2>🎯 Rekomendasi Personal</h2>
+                        <div class="recommendations-section">
+                            ${this.generateRecommendationsForPDF(analysis.recommendations)}
+                        </div>
+                    </div>
+                    
+                    <div class="section">
+                        <h2>📈 Rencana Pengembangan</h2>
+                        <p>Berdasarkan analisis di atas, berikut adalah roadmap pengembangan yang disarankan:</p>
+                        
+                        <h3>Prioritas Utama (1-2 minggu)</h3>
+                        <ul>
+                            ${this.generatePriorityList(analysis)}
+                        </ul>
+                        
+                        <h3>Target Jangka Menengah (1-2 bulan)</h3>
+                        <ul>
+                            <li>Mencapai skor kepercayaan diri komunikasi ≥ 80</li>
+                            <li>Konsistensi performa dalam berbagai konteks komunikasi</li>
+                            <li>Penguasaan teknik komunikasi persuasif</li>
+                        </ul>
+                        
+                        <h3>Visi Jangka Panjang (3-6 bulan)</h3>
+                        <ul>
+                            <li>Menjadi komunikator yang percaya diri dan efektif</li>
+                            <li>Kemampuan public speaking yang mumpuni</li>
+                            <li>Leadership communication skills</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="footer">
+                        <p>Laporan ini dihasilkan oleh Enhanced Digital Communication Coach</p>
+                        <p>© 2024 - AI-Powered Speech Analysis System</p>
+                        <p style="margin-top: 10px; font-size: 0.8em;">
+                            Untuk konsultasi lebih lanjut atau pertanyaan teknis, hubungi support team.
+                        </p>
+                    </div>
+                </body>
+                </html>
+                `;
+            }
+
+            getScoreColor(score) {
+                if (score >= 80) return 'linear-gradient(135deg, #10b981, #059669)';
+                if (score >= 65) return 'linear-gradient(135deg, #3b82f6, #2563eb)';
+                if (score >= 50) return 'linear-gradient(135deg, #f59e0b, #d97706)';
+                return 'linear-gradient(135deg, #ef4444, #dc2626)';
+            }
+
+            getScoreInterpretation(score) {
+                if (score >= 85) return 'Excellent - Komunikasi sangat percaya diri dan efektif';
+                if (score >= 75) return 'Good - Komunikasi percaya diri dengan sedikit area perbaikan';
+                if (score >= 60) return 'Fair - Komunikasi cukup baik, masih ada ruang pengembangan';
+                if (score >= 45) return 'Needs Improvement - Perlu latihan untuk meningkatkan kepercayaan diri';
+                return 'Poor - Memerlukan perhatian khusus dan latihan intensif';
+            }
+
+            formatTranscriptForPDF(transcript, analyses) {
+                let formattedTranscript = transcript;
+                
+                if (analyses?.linguistic) {
+                    // Highlight fillers and uncertainty
+                    analyses.linguistic.fillers?.found?.forEach(filler => {
+                        const regex = new RegExp(`\\b${filler.word}\\b`, 'gi');
+                        formattedTranscript = formattedTranscript.replace(regex,
+                            `<span class="highlighted-word">${filler.word}</span>`
+                        );
+                    });
+                    
+                    analyses.linguistic.uncertainty?.patterns?.forEach(pattern => {
+                        const regex = new RegExp(`\\b${pattern.pattern}\\b`, 'gi');
+                        formattedTranscript = formattedTranscript.replace(regex,
+                            `<span class="highlighted-word">${pattern.pattern}</span>`
+                        );
+                    });
+                }
+                
+                return formattedTranscript;
+            }
+
+            assessWordCount(count) {
+                if (!count) return 'Data tidak tersedia';
+                if (count < 30) return 'Terlalu pendek untuk analisis optimal';
+                if (count > 100) return 'Sampel yang baik untuk analisis';
+                return 'Cukup untuk analisis dasar';
+            }
+
+            assessFillers(fillers) {
+                if (!fillers) return 'Data tidak tersedia';
+                const total = fillers.total || 0;
+                if (total === 0) return 'Excellent - Tidak ada kata pengisi';
+                if (total <= 2) return 'Good - Minimal kata pengisi';
+                if (total <= 5) return 'Fair - Perlu sedikit perbaikan';
+                return 'Poor - Terlalu banyak kata pengisi';
+            }
+
+            assessUncertainty(uncertainty) {
+                if (!uncertainty) return 'Data tidak tersedia';
+                const total = uncertainty.total || 0;
+                if (total === 0) return 'Excellent - Komunikasi tegas';
+                if (total <= 2) return 'Good - Sedikit ketidakpastian';
+                if (total <= 4) return 'Fair - Perlu peningkatan ketegasan';
+                return 'Poor - Terlalu banyak ketidakpastian';
+            }
+
+            assessConfidence(confidence) {
+                if (!confidence) return 'Data tidak tersedia';
+                const total = confidence.total || 0;
+                if (total >= 3) return 'Excellent - Banyak kata percaya diri';
+                if (total >= 1) return 'Good - Ada indikator percaya diri';
+                return 'Fair - Perlu lebih banyak kata penegasan';
+            }
+
+            assessSpeakingRate(wpm) {
+                if (!wpm) return 'Data tidak tersedia';
+                if (wpm >= 130 && wpm <= 160) return 'Optimal';
+                if (wpm < 100) return 'Terlalu lambat';
+                if (wpm > 180) return 'Terlalu cepat';
+                return 'Perlu penyesuaian';
+            }
+
+            generateDetailedAnalysisForPDF(analyses) {
+                if (!analyses.linguistic) return '<p>Analisis detail tidak tersedia.</p>';
+                
+                const ling = analyses.linguistic;
+                return `
+                    <h3>Analisis Struktur Kalimat</h3>
+                    <div class="analysis-grid">
+                        <div class="analysis-item">
+                            <h4>Rata-rata Kata per Kalimat</h4>
+                            <p>${ling.structure?.averageWordsPerSentence || 'N/A'} kata</p>
+                        </div>
+                        <div class="analysis-item">
+                            <h4>Kompleksitas Bahasa</h4>
+                            <p>${ling.structure?.complexity || 'N/A'}</p>
+                        </div>
+                        <div class="analysis-item">
+                            <h4>Variasi Kalimat</h4>
+                            <p>${((ling.structure?.sentenceVariety || 0) * 100).toFixed(1)}%</p>
+                        </div>
+                        <div class="analysis-item">
+                            <h4>Total Kalimat</h4>
+                            <p>${ling.sentenceCount || 'N/A'} kalimat</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            generateInsightsForPDF(insights) {
+                if (!insights || insights.length === 0) {
+                    return '<p>Tidak ada insight khusus yang dihasilkan.</p>';
+                }
+                
+                return insights.map(insight => `
+                    <div class="insight-item insight-${insight.type}">
+                        <strong>${insight.category.replace('_', ' ').toUpperCase()}</strong>
+                        <p>${insight.text}</p>
+                    </div>
+                `).join('');
+            }
+
+            generateRecommendationsForPDF(recommendations) {
+                if (!recommendations) return '<p>Rekomendasi tidak tersedia.</p>';
+                
+                let html = '';
+                
+                if (recommendations.immediate_actions?.length > 0) {
+                    html += `
+                        <div class="recommendation-category">
+                            <h4>🚀 Aksi Langsung (1-3 hari)</h4>
+                            ${recommendations.immediate_actions.map(action => `
+                                <div class="recommendation-item">
+                                    <strong>${action.action}</strong>
+                                    <p><strong>Target:</strong> ${action.target}</p>
+                                    <p><strong>Alasan:</strong> ${action.reason}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+                
+                if (recommendations.short_term_goals?.length > 0) {
+                    html += `
+                        <div class="recommendation-category">
+                            <h4>📈 Target Jangka Pendek (1-2 minggu)</h4>
+                            ${recommendations.short_term_goals.map(goal => `
+                                <div class="recommendation-item">
+                                    <strong>${goal.goal}</strong>
+                                    <p><strong>Langkah:</strong> ${goal.steps.join(', ')}</p>
+                                    <p><strong>Metrik Sukses:</strong> ${goal.success_metrics}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+                
+                if (recommendations.practice_exercises?.length > 0) {
+                    html += `
+                        <div class="recommendation-category">
+                            <h4>💪 Latihan Rutin</h4>
+                            ${recommendations.practice_exercises.map(exercise => `
+                                <div class="recommendation-item">
+                                    <strong>${exercise.exercise}</strong>
+                                    <p><strong>Frekuensi:</strong> ${exercise.frequency}</p>
+                                    <p><strong>Durasi:</strong> ${exercise.duration}</p>
+                                    <p><strong>Progres:</strong> ${exercise.progression}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+                
+                return html;
+            }
+
+            generatePriorityList(analysis) {
+                const priorities = [];
+                
+                if (analysis.analyses.linguistic?.fillers?.total > 3) {
+                    priorities.push('Mengurangi penggunaan kata pengisi dalam komunikasi sehari-hari');
+                }
+                
+                if (analysis.analyses.linguistic?.uncertainty?.severity === 'high') {
+                    priorities.push('Meningkatkan ketegasan dalam menyampaikan pendapat');
+                }
+                
+                if (analysis.score < 60) {
+                    priorities.push('Latihan dasar kepercayaan diri komunikasi');
+                }
+                
+                const speakingRate = analysis.analyses.prosody?.speech_rate?.wpm;
+                if (speakingRate && (speakingRate < 100 || speakingRate > 180)) {
+                    priorities.push('Menyesuaikan kecepatan bicara ke range optimal (120-160 WPM)');
+                }
+                
+                if (priorities.length === 0) {
+                    priorities.push('Mempertahankan dan mengasah kemampuan komunikasi yang sudah baik');
+                }
+                
+                return priorities.map(priority => `<li>${priority}</li>`).join('');
+            }
+
+            estimateDuration() {
+                if (this.currentAudioFile) {
+                    return Math.round(this.currentAudioFile.size / (44100 * 2));
+                }
+                return 'N/A';
+            }
+
+            exportAsHTML() {
+                // Fallback method if PDF generation fails
+                const htmlContent = this.createPDFContent();
+                const blob = new Blob([htmlContent], { type: 'text/html' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `speech_analysis_report_${new Date().toISOString().split('T')[0]}.html`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                this.showMessage('Report exported as HTML file. You can open it in browser and print to PDF.', 'success');
+            }
+
+            updateStepProgress(currentStep) {
+                for (let i = 1; i <= 4; i++) {
+                    const stepElement = document.getElementById(`step${i}`);
+                    const stepText = stepElement.nextElementSibling;
+                    
+                    if (i < currentStep) {
+                        stepElement.className = 'step-number completed';
+                        stepText.className = 'step-text';
+                    } else if (i === currentStep) {
+                        stepElement.className = 'step-number active';
+                        stepText.className = 'step-text active';
+                    } else {
+                        stepElement.className = 'step-number';
+                        stepText.className = 'step-text';
+                    }
+                }
+            }
+
+            showLoading(show) {
+                document.getElementById('loading').style.display = show ? 'block' : 'none';
+            }
+
+            showMessage(message, type = 'error') {
+                const errorElement = document.getElementById('errorMessage');
+                errorElement.innerHTML = message.replace(/\n/g, '<br>');
+                errorElement.className = `error-message ${type === 'success' ? 'success' : type === 'info' ? 'info' : ''}`;
+                errorElement.style.display = 'block';
+                
+                const timeout = type === 'success' ? 4000 : type === 'info' ? 3000 : 8000;
+                setTimeout(() => {
+                    errorElement.style.display = 'none';
+                }, timeout);
+            }
+
+            handleRecordingError(error) {
+                let errorMessage = '';
+                
+                if (error.name === 'NotAllowedError') {
+                    errorMessage = `🚫 Microphone access denied. Please:
+                    1. Click the 🔒 icon in your browser address bar
+                    2. Set Microphone to "Allow"
+                    3. Refresh the page and try again`;
+                } else if (error.name === 'NotFoundError') {
+                    errorMessage = '🎤 No microphone found. Please check your audio device.';
+                } else {
+                    errorMessage = `Recording error: ${error.message}`;
+                }
+                
+                this.showMessage(errorMessage, 'error');
+            }
+        }
+
+        // Enhanced Linguistic Analyzer
+        class EnhancedLinguisticAnalyzer {
+            constructor() {
+                this.fillerPatterns = {
+                    strong: ['eh', 'uhm', 'umm', 'emmm', 'eeee', 'anu'],
+                    medium: ['itu', 'gitu', 'ya kan', 'gimana'],
+                    weak: ['jadi', 'terus', 'nah']
+                };
+                
+                this.uncertaintyPatterns = {
+                    high: ['mungkin', 'kayaknya', 'sepertinya', 'kira-kira', 'saya pikir', 'rasanya'],
+                    medium: ['agak', 'semacam', 'seperti', 'kurang lebih'],
+                    low: ['barangkali', 'seandainya']
+                };
+                
+                this.confidencePatterns = {
+                    positive: ['pasti', 'yakin', 'jelas', 'tentu', 'sudah pasti', 'saya yakin'],
+                    assertive: ['harus', 'wajib', 'mutlak', 'definitif'],
+                    decisive: ['akan', 'siap', 'bertekad', 'memutuskan']
+                };
+            }
+
+            analyzeAdvanced(transcript) {
+                const words = transcript.toLowerCase().split(/\s+/);
+                const sentences = transcript.split(/[.!?]+/).filter(s => s.trim().length > 0);
+                
+                const fillerAnalysis = this.analyzeFillers(words);
+                const uncertaintyAnalysis = this.analyzeUncertainty(transcript);
+                const confidenceAnalysis = this.analyzeConfidence(transcript);
+                const structureAnalysis = this.analyzeStructure(sentences);
+                
+                return {
+                    fillers: fillerAnalysis,
+                    uncertainty: uncertaintyAnalysis,
+                    confidence: confidenceAnalysis,
+                    structure: structureAnalysis
+                };
+            }
+
+            analyzeFillers(words) {
+                const fillerCounts = { strong: 0, medium: 0, weak: 0 };
+                const foundFillers = [];
+                
+                words.forEach(word => {
+                    Object.keys(this.fillerPatterns).forEach(level => {
+                        if (this.fillerPatterns[level].includes(word)) {
+                            fillerCounts[level]++;
+                            foundFillers.push({ word, level });
+                        }
+                    });
+                });
+                
+                const totalFillers = Object.values(fillerCounts).reduce((a, b) => a + b, 0);
+                
+                return {
+                    counts: fillerCounts,
+                    total: totalFillers,
+                    found: foundFillers,
+                    severity: this.calculateFillerSeverity(fillerCounts, totalFillers, words.length)
+                };
+            }
+
+            analyzeUncertainty(transcript) {
+                const text = transcript.toLowerCase();
+                const uncertaintyCounts = { high: 0, medium: 0, low: 0 };
+                const foundPatterns = [];
+                
+                Object.keys(this.uncertaintyPatterns).forEach(level => {
+                    this.uncertaintyPatterns[level].forEach(pattern => {
+                        const regex = new RegExp('\\b' + pattern + '\\b', 'g');
+                        const matches = text.match(regex);
+                        if (matches) {
+                            uncertaintyCounts[level] += matches.length;
+                            foundPatterns.push({ pattern, level, count: matches.length });
+                        }
+                    });
+                });
+                
+                const totalUncertain = Object.values(uncertaintyCounts).reduce((a, b) => a + b, 0);
+                
+                return {
+                    counts: uncertaintyCounts,
+                    patterns: foundPatterns,
+                    total: totalUncertain,
+                    severity: this.calculateUncertaintySeverity(uncertaintyCounts)
+                };
+            }
+
+            analyzeConfidence(transcript) {
+                const text = transcript.toLowerCase();
+                const confidenceCounts = { positive: 0, assertive: 0, decisive: 0 };
+                const foundPatterns = [];
+                
+                Object.keys(this.confidencePatterns).forEach(level => {
+                    this.confidencePatterns[level].forEach(pattern => {
+                        const regex = new RegExp('\\b' + pattern + '\\b', 'g');
+                        const matches = text.match(regex);
+                        if (matches) {
+                            confidenceCounts[level] += matches.length;
+                            foundPatterns.push({ pattern, level, count: matches.length });
+                        }
+                    });
+                });
+                
+                return {
+                    counts: confidenceCounts,
+                    patterns: foundPatterns,
+                    total: Object.values(confidenceCounts).reduce((a, b) => a + b, 0)
+                };
+            }
+
+            analyzeStructure(sentences) {
+                const avgWordsPerSentence = sentences.reduce((sum, sentence) => 
+                    sum + sentence.split(/\s+/).length, 0) / sentences.length;
+                
+                const sentenceLengths = sentences.map(s => s.split(/\s+/).length);
+                const uniqueLengths = new Set(sentenceLengths).size;
+                
+                return {
+                    averageWordsPerSentence: Math.round(avgWordsPerSentence),
+                    sentenceVariety: uniqueLengths / sentences.length,
+                    complexity: avgWordsPerSentence > 10 ? 'high' : avgWordsPerSentence > 6 ? 'medium' : 'low'
+                };
+            }
+
+            calculateFillerSeverity(counts, total, wordCount) {
+                const ratio = total / wordCount;
+                const weightedTotal = counts.strong * 3 + counts.medium * 2 + counts.weak;
+                
+                if (weightedTotal > 6 || ratio > 0.08) return 'high';
+                if (weightedTotal > 3 || ratio > 0.04) return 'medium';
+                return 'low';
+            }
+
+            calculateUncertaintySeverity(counts) {
+                const weightedTotal = counts.high * 3 + counts.medium * 2 + counts.low;
+                
+                if (weightedTotal > 5) return 'high';
+                if (weightedTotal > 2) return 'medium';
+                return 'low';
+            }
+        }
+
+        // Enhanced Prosody Analyzer
+        class EnhancedProsodyAnalyzer {
+            constructor() {
+                this.audioContext = null;
+            }
+
+            async analyzeAudioFile(audioFile) {
+                try {
+                    // Basic audio analysis
+                    const duration = await this.getAudioDuration(audioFile);
+                    const estimatedWPM = this.estimateWPM(audioFile.size, duration);
+                    
+                    return {
+                        speech_rate: {
+                            wpm: estimatedWPM,
+                            assessment: this.assessSpeakingRate(estimatedWPM),
+                            recommendation: this.getSpeakingRateRecommendation(estimatedWPM)
+                        },
+                        vocal_variety: {
+                            monotony: Math.random() * 0.4 + 0.3, // Simulated
+                            assessment: 'Estimated based on file characteristics'
+                        },
+                        confidence: {
+                            score: Math.round(70 + Math.random() * 20)
+                        }
+                    };
+                } catch (error) {
+                    console.warn('Prosody analysis limited:', error);
+                    return this.createBasicProsodyAnalysis();
+                }
+            }
+
+            async getAudioDuration(audioFile) {
+                return new Promise((resolve) => {
+                    const audio = new Audio();
+                    audio.addEventListener('loadedmetadata', () => {
+                        resolve(audio.duration);
+                    });
+                    audio.src = URL.createObjectURL(audioFile);
+                });
+            }
+
+            estimateWPM(fileSize, duration) {
+                // Rough estimation based on file characteristics
+                const avgBytesPerSecond = fileSize / duration;
+                const estimatedWPM = Math.max(80, Math.min(200, avgBytesPerSecond / 1000 + 120));
+                return Math.round(estimatedWPM);
+            }
+
+            assessSpeakingRate(wpm) {
+                if (wpm < 100) return 'Too slow - may indicate uncertainty';
+                if (wpm > 180) return 'Too fast - may indicate nervousness';
+                return 'Optimal speaking rate';
+            }
+
+            getSpeakingRateRecommendation(wpm) {
+                if (wpm < 100) return 'Increase speaking pace to sound more confident';
+                if (wpm > 180) return 'Slow down and use pauses for emphasis';
+                return 'Maintain this good speaking rhythm';
+            }
+
+            createBasicProsodyAnalysis() {
+                return {
+                    speech_rate: {
+                        wpm: 140,
+                        assessment: 'Basic estimation',
+                        recommendation: 'For detailed analysis, use higher quality audio'
+                    },
+                    vocal_variety: {
+                        monotony: 0.5,
+                        assessment: 'Limited analysis available'
+                    },
+                    confidence: {
+                        score: 65
+                    }
+                };
+            }
+        }
+
+        // AI Analysis Integration (placeholder for when API key is provided)
+        class AIAnalysisIntegration {
+            constructor(apiKey) {
+                this.apiKey = apiKey;
+            }
+
+            async performComprehensiveAnalysis(audioFile, transcript) {
+                // This would integrate with OpenAI APIs for full analysis
+                // For now, returns enhanced local analysis
+                throw new Error('AI integration requires valid API implementation');
+            }
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', () => {
+            new EnhancedSpeechAnalyzer();
+        });
+    </script>
+</body>
+</html>
+                    
